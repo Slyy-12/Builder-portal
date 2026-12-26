@@ -37,7 +37,10 @@ describe('Leave', () => {
   it('sends a request for yourself as pending (no status field is sent)', async () => {
     show('staff')
     await screen.findByText('My requests')
+    expect(screen.getByLabelText('From')).toHaveValue(screen.getByLabelText('To').getAttribute('value'))
+    await userEvent.clear(screen.getByLabelText('From'))
     await userEvent.type(screen.getByLabelText('From'), '2027-06-01')
+    await userEvent.clear(screen.getByLabelText('To'))
     await userEvent.type(screen.getByLabelText('To'), '2027-06-03')
     await userEvent.click(screen.getByRole('button', { name: 'Send request' }))
     await waitFor(() => expect(mock.calls.some((c) => c.op === 'insert')).toBe(true))

@@ -4,6 +4,7 @@ import { Layout } from '../components/Layout'
 import { formatDay } from '../lib/stages'
 import { MANAGER_ROLES } from '../lib/roles'
 import { supabase } from '../lib/supabase'
+import { sydneyDay } from '../lib/time'
 import type { LeaveRequest } from '../lib/types'
 
 const TYPES: [LeaveRequest['type'], string][] = [
@@ -22,6 +23,7 @@ export function Leave() {
   const [requests, setRequests] = useState<LeaveRequest[] | null>(null)
   const [names, setNames] = useState<Record<string, string>>({})
   const [error, setError] = useState<string | null>(null)
+  const [today] = useState(() => sydneyDay(new Date()))
 
   const load = useCallback(async () => {
     if (!supabase) return
@@ -97,9 +99,9 @@ export function Leave() {
           </select></label>
         <div className="flex gap-3">
           <label className="flex flex-1 flex-col gap-1"><span className="font-medium">From</span>
-            <input name="start" type="date" required className="min-h-12 rounded border border-stone-400 px-2" /></label>
+            <input name="start" type="date" required defaultValue={today} className="min-h-12 rounded border border-stone-400 px-2" /></label>
           <label className="flex flex-1 flex-col gap-1"><span className="font-medium">To</span>
-            <input name="end" type="date" required className="min-h-12 rounded border border-stone-400 px-2" /></label>
+            <input name="end" type="date" required defaultValue={today} className="min-h-12 rounded border border-stone-400 px-2" /></label>
         </div>
         <label className="flex flex-col gap-1"><span className="font-medium">Reason (optional)</span>
           <input name="reason" className="min-h-12 rounded border border-stone-400 px-3 text-lg" /></label>

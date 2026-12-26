@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, NavLink } from 'react-router-dom'
 import { useAuth } from '../auth/context'
 import { MANAGER_ROLES, STAFF_ROLES } from '../lib/roles'
 
@@ -22,17 +22,22 @@ export function Layout({ title, children }: { title?: string; children: ReactNod
           )}
         </div>
         {isStaff && (
-          <nav aria-label="Main" className="mt-2 flex flex-wrap gap-1">
+          <nav aria-label="Main" className="-mx-4 mt-2 flex overflow-x-auto px-4 pb-1">
             {[
-              ['/staff', 'Today'], ['/staff/projects', 'Projects'], ['/staff/timesheets', 'Timesheets'], ['/staff/leave', 'Leave'], ['/staff/reports', 'Reports'], ['/staff/issues', 'Issues'],
+              ['/staff', 'Today'], ['/staff/projects', 'Projects'], ['/staff/timesheets', 'Timesheets'], ['/staff/leave', 'Leave'],
+              ['/staff/reports', 'Reports'], ['/staff/issues', 'Issues'],
               ...(isManager ? [['/staff/team', 'Team']] : []),
             ].map(([to, label]) => (
-              <Link key={to} to={to} className="min-h-11 rounded px-3 py-2 hover:bg-stone-700">{label}</Link>
+              <NavLink key={to} to={to} end={to === '/staff'}
+                className={({ isActive }) =>
+                  `min-h-11 shrink-0 whitespace-nowrap rounded px-3 py-2 ${isActive ? 'bg-amber-500 font-semibold text-stone-900' : 'hover:bg-stone-700'}`}>
+                {label}
+              </NavLink>
             ))}
           </nav>
         )}
       </header>
-      <main className="mx-auto w-full max-w-xl flex-1 p-4">
+      <main className="mx-auto w-full max-w-xl flex-1 p-4 pb-28">
         {title && <h1 className="mb-4 text-2xl font-bold">{title}</h1>}
         {children}
       </main>
