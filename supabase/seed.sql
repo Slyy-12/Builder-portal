@@ -60,3 +60,13 @@ from (values
   ('10000000-0000-4000-c000-000000000002', 'Frame',                3,  11,  31, null, null)
 ) as v(project_id, name, pos, ps, pe, as_, ae)
 where not exists (select 1 from public.project_stages x where x.project_id = v.project_id::uuid);
+
+-- Demo leave: one pending request for the supervisor to action, one already approved.
+insert into public.leave_requests (id, org_id, user_id, type, start_date, end_date, reason)
+values ('10000000-0000-4000-d000-000000000001', '10000000-0000-4000-a000-000000000001', '10000000-0000-4000-b000-000000000003',
+        'annual', current_date + 21, current_date + 25, 'Family trip (demo)')
+on conflict do nothing;
+insert into public.leave_requests (id, org_id, user_id, type, start_date, end_date, reason, status, decided_by, decided_at)
+values ('10000000-0000-4000-d000-000000000002', '10000000-0000-4000-a000-000000000001', '10000000-0000-4000-b000-000000000003',
+        'sick', current_date - 14, current_date - 14, null, 'approved', '10000000-0000-4000-b000-000000000002', now() - interval '13 days')
+on conflict do nothing;

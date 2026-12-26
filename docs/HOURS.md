@@ -16,3 +16,5 @@ The client is billed at $50/hr against these estimates. Karan sets the billable 
 |---|---|---|---|
 | 26 Dec 2026 | Setup | ~1.5 h (incl. waiting on account/token setup) | Project brief, prototype review, Supabase dev project, repo, Node |
 | 26 Dec 2026 | M1 | ~1.5 h | Scaffold, schema + RLS + audit, sign-on/off RPCs, login + role redirect, Today screen, 66 SQL + 18 unit tests, CI |
+| 26 Dec 2026 | M2a | ~1 h | Stages, computed status, project list + timeline, tests |
+| 26 Dec 2026 | M2b | ~1.5 h | Leave, my/team timesheets, corrections, hours-only CSV, tests |

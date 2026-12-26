@@ -44,3 +44,16 @@ export interface ProjectDetail extends Project {
   target_end: string | null
   status: 'planning' | 'active' | 'on_hold' | 'complete'
 }
+
+export interface LeaveRequest {
+  id: string
+  org_id: string
+  user_id: string
+  type: 'annual' | 'sick' | 'personal' | 'unpaid' | 'time_off'
+  start_date: string
+  end_date: string
+  reason: string | null
+  status: 'pending' | 'approved' | 'declined'
+  decided_by: string | null
+  decided_at: string | null
+}

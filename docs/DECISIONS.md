@@ -46,3 +46,22 @@
 - Managers record actuals with Start today / Finish today. Clients get a read-only timeline of
   their own project only.
 - New tables are never readable by `anon` (default privileges revoked, explicit grants only).
+
+## M2b: timesheets, CSV export and leave (26 Dec 2026)
+- **My timesheets** shows the last 14 days by Sydney day with daily and period totals.
+- **Team timesheets** (supervisor/owner): date range, per-person totals, and "Correct" for any shift.
+  Corrections convert Sydney wall-clock time to UTC and are written to the audit log with who made them.
+  (The one hour that repeats when daylight saving ends is ambiguous; the later one is used.)
+  Managers can correct existing shifts; adding a missed shift from the UI is not built yet.
+- **Hours-only CSV** (Date, Person, Site, Sign on, Sign off, Hours): no pay rates or payroll, per
+  decision 3. Text cells starting with `=`, `+`, `-`, `@`, tab or CR are prefixed with `'` so they
+  cannot run as formulas. Numbers are written as numbers. Notes are not exported.
+  **Pay rates / payroll export is a possible Phase 2 paid add-on.**
+- **Leave:** staff request, edit and withdraw their own while pending. Status and decider fields are
+  not writable by anyone directly (column-level grants plus policies); only `decide_leave()` changes
+  them, and every change is audited. Rules: a supervisor cannot decide their own request; an owner
+  can (directors approve each other; the audit log records it). A decided request is locked.
+  Overlap checks, leave balances/accruals and calendar views are not built (Phase 1 scope is
+  request + approve).
+- CI: `supabase start` is retried once, since the `database` job failed on its first run twice
+  (M1 and M2a) and passed on rerun with no change.

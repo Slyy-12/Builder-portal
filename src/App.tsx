@@ -3,14 +3,17 @@ import { RequireRole } from './components/Guard'
 import { Layout } from './components/Layout'
 import { ClientHome } from './pages/ClientHome'
 import { Forgot } from './pages/Forgot'
+import { Leave } from './pages/Leave'
 import { Landing } from './pages/Landing'
 import { Login } from './pages/Login'
+import { MyTimesheets } from './pages/MyTimesheets'
 import { NoAccess } from './pages/NoAccess'
 import { ProjectTimeline } from './pages/ProjectTimeline'
 import { Projects } from './pages/Projects'
 import { StaffToday } from './pages/StaffToday'
+import { TeamTimesheets } from './pages/TeamTimesheets'
 import { UpdatePassword } from './pages/UpdatePassword'
-import { STAFF_ROLES } from './lib/roles'
+import { MANAGER_ROLES, STAFF_ROLES } from './lib/roles'
 import { supabaseConfigured } from './lib/supabase'
 
 export default function App() {
@@ -30,6 +33,9 @@ export default function App() {
       <Route path="/update-password" element={<UpdatePassword />} />
       <Route path="/no-access" element={<NoAccess />} />
       <Route path="/staff" element={<RequireRole roles={STAFF_ROLES}><StaffToday /></RequireRole>} />
+      <Route path="/staff/timesheets" element={<RequireRole roles={STAFF_ROLES}><MyTimesheets /></RequireRole>} />
+      <Route path="/staff/team" element={<RequireRole roles={MANAGER_ROLES}><TeamTimesheets /></RequireRole>} />
+      <Route path="/staff/leave" element={<RequireRole roles={STAFF_ROLES}><Leave /></RequireRole>} />
       <Route path="/staff/projects" element={<RequireRole roles={STAFF_ROLES}><Projects /></RequireRole>} />
       <Route path="/staff/projects/:id" element={<RequireRole roles={STAFF_ROLES}><ProjectTimeline /></RequireRole>} />
       <Route path="/client/projects/:id" element={<RequireRole roles={['client']}><ProjectTimeline /></RequireRole>} />

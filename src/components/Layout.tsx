@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/context'
-import { STAFF_ROLES } from '../lib/roles'
+import { MANAGER_ROLES, STAFF_ROLES } from '../lib/roles'
 
 export function Layout({ title, children }: { title?: string; children: ReactNode }) {
   const { user, membership, signOut } = useAuth()
+  const isManager = !!membership && MANAGER_ROLES.includes(membership.role)
   const isStaff = !!membership && STAFF_ROLES.includes(membership.role)
   return (
     <div className="flex min-h-dvh flex-col bg-stone-50 text-stone-900">
@@ -21,9 +22,13 @@ export function Layout({ title, children }: { title?: string; children: ReactNod
           )}
         </div>
         {isStaff && (
-          <nav aria-label="Main" className="mt-2 flex gap-2">
-            <Link to="/staff" className="min-h-11 rounded px-3 py-2 hover:bg-stone-700">Today</Link>
-            <Link to="/staff/projects" className="min-h-11 rounded px-3 py-2 hover:bg-stone-700">Projects</Link>
+          <nav aria-label="Main" className="mt-2 flex flex-wrap gap-1">
+            {[
+              ['/staff', 'Today'], ['/staff/projects', 'Projects'], ['/staff/timesheets', 'Timesheets'], ['/staff/leave', 'Leave'],
+              ...(isManager ? [['/staff/team', 'Team']] : []),
+            ].map(([to, label]) => (
+              <Link key={to} to={to} className="min-h-11 rounded px-3 py-2 hover:bg-stone-700">{label}</Link>
+            ))}
           </nav>
         )}
       </header>
