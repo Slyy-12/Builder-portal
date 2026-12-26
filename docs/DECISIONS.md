@@ -13,3 +13,23 @@
    removed, port 3000 closed). Container and volume `singh-builder_singh-builder-data` kept, not deleted.
 5. Build environment: Karan's own accounts. Supabase project `builder-portal-dev` (ap-southeast-2), private GitHub
    repo `builder-portal`, Vercel preview deployments only, CI in GitHub Actions (no Chromium/Docker on the Pi).
+
+## M1 design decisions (26 Dec 2026)
+- **Staff sign on/off go through `sign_on()` / `sign_off()` database functions**, not direct table writes.
+  The server clock sets the times (a phone's clock can't be edited), and staff have no insert/update
+  right on `timesheets`. Supervisors/owners can insert and correct rows directly; every change is audited.
+- **"Office / other"** is a first-class location: `location_kind = 'office_other'` with no project.
+  A check constraint enforces that a project shift names a project and an office shift doesn't.
+- **Tenancy is enforced by composite foreign keys** (`(project_id, org_id)`), so a row can never
+  point at another org's project, even for a manager.
+- **RLS helper functions live in a private schema** (not exposed over the API) and are
+  `security definer` so policies can read `memberships` without recursion.
+- **Audit log** is written by trigger only; no role has insert/update/delete on it. Currently on
+  `timesheets`; leave and issues get triggers when those tables arrive.
+- **Public sign-ups are disabled** (local config and the hosted dev project); minimum password 10.
+  Accounts are created by owners (invite flow arrives with owner tooling).
+- **PWA icons and colours are placeholders** until the client supplies branding.
+- **npm audit**: 4 moderate findings, all in `vite-plugin-pwa` → `workbox-build` → `glob`/`minimatch`.
+  These run at build time only and are not shipped to users. Revisit when a fixed release lands.
+- **Node** installed with nvm in the home directory (no sudo). `rm` is denied in this environment,
+  so unused template files were moved out of the repo rather than deleted.
