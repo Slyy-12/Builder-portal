@@ -1,0 +1,35 @@
+import { Route, Routes } from 'react-router-dom'
+import { RequireRole } from './components/Guard'
+import { Layout } from './components/Layout'
+import { ClientHome } from './pages/ClientHome'
+import { Forgot } from './pages/Forgot'
+import { Landing } from './pages/Landing'
+import { Login } from './pages/Login'
+import { NoAccess } from './pages/NoAccess'
+import { StaffToday } from './pages/StaffToday'
+import { UpdatePassword } from './pages/UpdatePassword'
+import { STAFF_ROLES } from './lib/roles'
+import { supabaseConfigured } from './lib/supabase'
+
+export default function App() {
+  if (!supabaseConfigured) {
+    return (
+      <div className="p-6">
+        <h1 className="text-xl font-bold">Not configured</h1>
+        <p>Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY (see .env.example).</p>
+      </div>
+    )
+  }
+  return (
+    <Routes>
+      <Route path="/" element={<Landing />} />
+      <Route path="/login" element={<Login />} />
+      <Route path="/forgot" element={<Forgot />} />
+      <Route path="/update-password" element={<UpdatePassword />} />
+      <Route path="/no-access" element={<NoAccess />} />
+      <Route path="/staff" element={<RequireRole roles={STAFF_ROLES}><StaffToday /></RequireRole>} />
+      <Route path="/client" element={<RequireRole roles={['client']}><ClientHome /></RequireRole>} />
+      <Route path="*" element={<Layout title="Page not found"><p>That page doesn’t exist.</p></Layout>} />
+    </Routes>
+  )
+}
