@@ -31,14 +31,14 @@ jobs:
       - uses: supabase/setup-cli@v1
         with: { version: latest }
       - run: npm ci
-      - name: Start local Supabase (retry once: the first start has failed intermittently)
+      - name: 'Start local Supabase (retries once, the first start has failed intermittently)'
         run: |
           EXCLUDE=realtime,storage-api,imgproxy,edge-runtime,logflare,vector,studio,mailpit,postgres-meta,supavisor
           supabase start -x $EXCLUDE || { supabase stop --no-backup || true; sleep 15; supabase start -x $EXCLUDE; }
       - run: npm run test:sql
         env:
           TEST_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
-      - name: Reset (migrations + seed.sql must also apply cleanly)
+      - name: 'Reset (migrations and seed.sql must also apply cleanly)'
         run: supabase db reset
       - if: always()
         run: supabase stop --no-backup
