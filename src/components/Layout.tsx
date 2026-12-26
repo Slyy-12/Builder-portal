@@ -1,20 +1,30 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/context'
+import { STAFF_ROLES } from '../lib/roles'
 
 export function Layout({ title, children }: { title?: string; children: ReactNode }) {
   const { user, membership, signOut } = useAuth()
+  const isStaff = !!membership && STAFF_ROLES.includes(membership.role)
   return (
     <div className="flex min-h-dvh flex-col bg-stone-50 text-stone-900">
-      <header className="flex items-center justify-between bg-stone-900 px-4 py-3 text-stone-50">
-        <Link to="/" className="text-lg font-bold">Rock Salt</Link>
-        {user && (
-          <div className="flex items-center gap-3 text-sm">
-            <span className="hidden sm:inline">{membership?.role}</span>
-            <button onClick={() => void signOut()} className="min-h-11 rounded border border-stone-500 px-3">
-              Sign out
-            </button>
-          </div>
+      <header className="bg-stone-900 px-4 py-3 text-stone-50">
+        <div className="flex items-center justify-between">
+          <Link to="/" className="text-lg font-bold">Rock Salt</Link>
+          {user && (
+            <div className="flex items-center gap-3 text-sm">
+              <span className="hidden sm:inline">{membership?.role}</span>
+              <button onClick={() => void signOut()} className="min-h-11 rounded border border-stone-500 px-3">
+                Sign out
+              </button>
+            </div>
+          )}
+        </div>
+        {isStaff && (
+          <nav aria-label="Main" className="mt-2 flex gap-2">
+            <Link to="/staff" className="min-h-11 rounded px-3 py-2 hover:bg-stone-700">Today</Link>
+            <Link to="/staff/projects" className="min-h-11 rounded px-3 py-2 hover:bg-stone-700">Projects</Link>
+          </nav>
         )}
       </header>
       <main className="mx-auto w-full max-w-xl flex-1 p-4">

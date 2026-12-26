@@ -23,3 +23,24 @@ export interface Shift {
   notes: string | null
   projects: { name: string } | null
 }
+
+export type StageStatus = 'on_time' | 'at_risk' | 'delayed'
+
+export interface Stage {
+  id: string
+  org_id: string
+  project_id: string
+  name: string
+  position: number
+  planned_start: string // YYYY-MM-DD
+  planned_end: string
+  actual_start: string | null
+  actual_end: string | null
+  status: StageStatus
+}
+
+export interface ProjectDetail extends Project {
+  start_date: string | null
+  target_end: string | null
+  status: 'planning' | 'active' | 'on_hold' | 'complete'
+}

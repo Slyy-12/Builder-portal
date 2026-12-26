@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { Layout } from '../components/Layout'
 import { supabase } from '../lib/supabase'
 import type { Project } from '../lib/types'
 
-// Phase 1 slice: read-only. The stage timeline arrives in the next milestone.
+// Phase 1 slice: read-only.
 export function ClientHome() {
   const [projects, setProjects] = useState<Project[] | null>(null)
   useEffect(() => {
@@ -16,9 +17,12 @@ export function ClientHome() {
       ) : (
         <ul className="flex flex-col gap-3">
           {projects.map((p) => (
-            <li key={p.id} className="rounded border border-stone-300 bg-white p-4">
-              <p className="text-lg font-semibold">{p.name}</p>
-              {p.site_address && <p className="text-stone-600">{p.site_address}</p>}
+            <li key={p.id}>
+              <Link to={`/client/projects/${p.id}`} className="block min-h-16 rounded border border-stone-300 bg-white p-4">
+                <span className="block text-lg font-semibold">{p.name}</span>
+                {p.site_address && <span className="block text-stone-600">{p.site_address}</span>}
+                <span className="mt-1 block underline">View progress</span>
+              </Link>
             </li>
           ))}
         </ul>

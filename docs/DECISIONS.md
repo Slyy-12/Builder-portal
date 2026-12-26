@@ -33,3 +33,16 @@
   These run at build time only and are not shipped to users. Revisit when a fixed release lands.
 - **Node** installed with nvm in the home directory (no sudo). `rm` is denied in this environment,
   so unused template files were moved out of the repo rather than deleted.
+
+## M2a: stages and timeline (26 Dec 2026)
+- **Status is computed once, in the database** (`stage_status()`, exposed through the
+  `project_stages_status` view with `security_invoker`, so RLS applies). The app only displays it.
+  Rules (Sydney calendar days): finished by the planned end = on time, later = delayed; unfinished
+  past the planned end = delayed; not started after the planned start, or planned end within 2 days
+  = at risk; otherwise on time. A project shows its worst stage. **Confirm these thresholds with
+  Varun once the client's "stages of construction" file arrives.**
+- Stage templates are per org (placeholder defaults seeded by trigger). "Add default stages" lays
+  them out back to back from the project start date; managers then adjust dates.
+- Managers record actuals with Start today / Finish today. Clients get a read-only timeline of
+  their own project only.
+- New tables are never readable by `anon` (default privileges revoked, explicit grants only).

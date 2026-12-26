@@ -40,3 +40,23 @@ begin
   insert into public.project_clients (project_id, org_id, user_id)
   values ('10000000-0000-4000-c000-000000000001', org, '10000000-0000-4000-b000-000000000004') on conflict do nothing;
 end $$;
+
+-- Demo stages: a mix of on-time, at-risk and delayed so the timeline has something to show.
+insert into public.project_stages (org_id, project_id, name, position, planned_start, planned_end, actual_start, actual_end)
+select '10000000-0000-4000-a000-000000000001', v.project_id::uuid, v.name, v.pos,
+       current_date + v.ps, current_date + v.pe,
+       case when v.as_ is null then null else current_date + v.as_ end,
+       case when v.ae is null then null else current_date + v.ae end
+from (values
+  ('10000000-0000-4000-c000-000000000001', 'Site start',           1, -60, -54, -60,  -55),
+  ('10000000-0000-4000-c000-000000000001', 'Slab',                 2, -53, -40, -52,  -36),
+  ('10000000-0000-4000-c000-000000000001', 'Frame',                3, -39, -19, -35, null),
+  ('10000000-0000-4000-c000-000000000001', 'Lock-up',              4, -18,   9, null, null),
+  ('10000000-0000-4000-c000-000000000001', 'Fit-off',              5,  10,  44, null, null),
+  ('10000000-0000-4000-c000-000000000001', 'Practical completion', 6,  45,  58, null, null),
+  ('10000000-0000-4000-c000-000000000001', 'Handover',             7,  59,  65, null, null),
+  ('10000000-0000-4000-c000-000000000002', 'Site start',           1, -10,  -4, -10,  -5),
+  ('10000000-0000-4000-c000-000000000002', 'Slab',                 2,  -3,  10,  -3, null),
+  ('10000000-0000-4000-c000-000000000002', 'Frame',                3,  11,  31, null, null)
+) as v(project_id, name, pos, ps, pe, as_, ae)
+where not exists (select 1 from public.project_stages x where x.project_id = v.project_id::uuid);

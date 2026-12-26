@@ -6,6 +6,8 @@ import { Forgot } from './pages/Forgot'
 import { Landing } from './pages/Landing'
 import { Login } from './pages/Login'
 import { NoAccess } from './pages/NoAccess'
+import { ProjectTimeline } from './pages/ProjectTimeline'
+import { Projects } from './pages/Projects'
 import { StaffToday } from './pages/StaffToday'
 import { UpdatePassword } from './pages/UpdatePassword'
 import { STAFF_ROLES } from './lib/roles'
@@ -28,6 +30,9 @@ export default function App() {
       <Route path="/update-password" element={<UpdatePassword />} />
       <Route path="/no-access" element={<NoAccess />} />
       <Route path="/staff" element={<RequireRole roles={STAFF_ROLES}><StaffToday /></RequireRole>} />
+      <Route path="/staff/projects" element={<RequireRole roles={STAFF_ROLES}><Projects /></RequireRole>} />
+      <Route path="/staff/projects/:id" element={<RequireRole roles={STAFF_ROLES}><ProjectTimeline /></RequireRole>} />
+      <Route path="/client/projects/:id" element={<RequireRole roles={['client']}><ProjectTimeline /></RequireRole>} />
       <Route path="/client" element={<RequireRole roles={['client']}><ClientHome /></RequireRole>} />
       <Route path="*" element={<Layout title="Page not found"><p>That page doesn’t exist.</p></Layout>} />
     </Routes>
