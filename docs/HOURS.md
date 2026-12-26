@@ -18,3 +18,5 @@ The client is billed at $50/hr against these estimates. Karan sets the billable 
 | 26 Dec 2026 | M1 | ~1.5 h | Scaffold, schema + RLS + audit, sign-on/off RPCs, login + role redirect, Today screen, 66 SQL + 18 unit tests, CI |
 | 26 Dec 2026 | M2a | ~1 h | Stages, computed status, project list + timeline, tests |
 | 26 Dec 2026 | M2b | ~1.5 h | Leave, my/team timesheets, corrections, hours-only CSV, tests |
+| 26 Dec 2026 | M3a | ~1.5 h | Site reports, issues board + detail, directory view, 26 SQL tests, UI tests, found and fixed a NULL permission bug |
+

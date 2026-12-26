@@ -24,7 +24,7 @@ export function Layout({ title, children }: { title?: string; children: ReactNod
         {isStaff && (
           <nav aria-label="Main" className="mt-2 flex flex-wrap gap-1">
             {[
-              ['/staff', 'Today'], ['/staff/projects', 'Projects'], ['/staff/timesheets', 'Timesheets'], ['/staff/leave', 'Leave'],
+              ['/staff', 'Today'], ['/staff/projects', 'Projects'], ['/staff/timesheets', 'Timesheets'], ['/staff/leave', 'Leave'], ['/staff/reports', 'Reports'], ['/staff/issues', 'Issues'],
               ...(isManager ? [['/staff/team', 'Team']] : []),
             ].map(([to, label]) => (
               <Link key={to} to={to} className="min-h-11 rounded px-3 py-2 hover:bg-stone-700">{label}</Link>

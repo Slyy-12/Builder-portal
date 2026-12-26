@@ -4,12 +4,15 @@ import { Layout } from './components/Layout'
 import { ClientHome } from './pages/ClientHome'
 import { Forgot } from './pages/Forgot'
 import { Leave } from './pages/Leave'
+import { IssueDetail } from './pages/IssueDetail'
+import { Issues } from './pages/Issues'
 import { Landing } from './pages/Landing'
 import { Login } from './pages/Login'
 import { MyTimesheets } from './pages/MyTimesheets'
 import { NoAccess } from './pages/NoAccess'
 import { ProjectTimeline } from './pages/ProjectTimeline'
 import { Projects } from './pages/Projects'
+import { Reports } from './pages/Reports'
 import { StaffToday } from './pages/StaffToday'
 import { TeamTimesheets } from './pages/TeamTimesheets'
 import { UpdatePassword } from './pages/UpdatePassword'
@@ -36,6 +39,9 @@ export default function App() {
       <Route path="/staff/timesheets" element={<RequireRole roles={STAFF_ROLES}><MyTimesheets /></RequireRole>} />
       <Route path="/staff/team" element={<RequireRole roles={MANAGER_ROLES}><TeamTimesheets /></RequireRole>} />
       <Route path="/staff/leave" element={<RequireRole roles={STAFF_ROLES}><Leave /></RequireRole>} />
+      <Route path="/staff/reports" element={<RequireRole roles={STAFF_ROLES}><Reports /></RequireRole>} />
+      <Route path="/staff/issues" element={<RequireRole roles={STAFF_ROLES}><Issues /></RequireRole>} />
+      <Route path="/staff/issues/:id" element={<RequireRole roles={STAFF_ROLES}><IssueDetail /></RequireRole>} />
       <Route path="/staff/projects" element={<RequireRole roles={STAFF_ROLES}><Projects /></RequireRole>} />
       <Route path="/staff/projects/:id" element={<RequireRole roles={STAFF_ROLES}><ProjectTimeline /></RequireRole>} />
       <Route path="/client/projects/:id" element={<RequireRole roles={['client']}><ProjectTimeline /></RequireRole>} />

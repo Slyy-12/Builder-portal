@@ -70,3 +70,27 @@ insert into public.leave_requests (id, org_id, user_id, type, start_date, end_da
 values ('10000000-0000-4000-d000-000000000002', '10000000-0000-4000-a000-000000000001', '10000000-0000-4000-b000-000000000003',
         'sick', current_date - 14, current_date - 14, null, 'approved', '10000000-0000-4000-b000-000000000002', now() - interval '13 days')
 on conflict do nothing;
+
+-- Demo site reports and issues (FAKE).
+insert into public.site_reports (id, org_id, project_id, author_id, report_date, weather, work_done, issues_summary)
+values
+ ('10000000-0000-4000-e000-000000000001', '10000000-0000-4000-a000-000000000001', '10000000-0000-4000-c000-000000000001',
+  '10000000-0000-4000-b000-000000000003', current_date - 1, 'Fine', 'Stripped formwork on the north wall. Set out steel for the garage slab.', null),
+ ('10000000-0000-4000-e000-000000000002', '10000000-0000-4000-a000-000000000001', '10000000-0000-4000-c000-000000000001',
+  '10000000-0000-4000-b000-000000000002', current_date - 3, 'Rain', 'Site closed to concrete pour. Inspected framing delivery.', 'Pour postponed two days because of rain.')
+on conflict do nothing;
+
+insert into public.issues (id, org_id, project_id, reporter_id, title, description, severity)
+values
+ ('10000000-0000-4000-f000-000000000001', '10000000-0000-4000-a000-000000000001', '10000000-0000-4000-c000-000000000001',
+  '10000000-0000-4000-b000-000000000003', 'Cracked block on north wall', 'About 40cm crack near the window opening.', 'high'),
+ ('10000000-0000-4000-f000-000000000002', '10000000-0000-4000-a000-000000000001', '10000000-0000-4000-c000-000000000002',
+  '10000000-0000-4000-b000-000000000003', 'Site gate will not latch', null, 'low'),
+ ('10000000-0000-4000-f000-000000000003', '10000000-0000-4000-a000-000000000001', '10000000-0000-4000-c000-000000000001',
+  '10000000-0000-4000-b000-000000000002', 'Wrong brick delivered', 'Ordered face brick, received common.', 'medium')
+on conflict do nothing;
+
+update public.issues set assigned_to = '10000000-0000-4000-b000-000000000002', status = 'in_progress'
+ where id = '10000000-0000-4000-f000-000000000003' and status = 'open';
+update public.issues set status = 'resolved', resolved_at = now() - interval '2 days', assigned_to = '10000000-0000-4000-b000-000000000003'
+ where id = '10000000-0000-4000-f000-000000000002' and status = 'open';

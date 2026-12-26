@@ -57,3 +57,39 @@ export interface LeaveRequest {
   decided_by: string | null
   decided_at: string | null
 }
+
+export interface SiteReport {
+  id: string
+  org_id: string
+  project_id: string
+  author_id: string | null
+  report_date: string
+  weather: string | null
+  work_done: string
+  issues_summary: string | null
+  projects: { name: string } | null
+}
+
+export type Severity = 'low' | 'medium' | 'high' | 'critical'
+export type IssueStatus = 'open' | 'in_progress' | 'resolved'
+
+export interface Issue {
+  id: string
+  org_id: string
+  project_id: string
+  reporter_id: string | null
+  title: string
+  description: string | null
+  severity: Severity
+  status: IssueStatus
+  assigned_to: string | null
+  resolved_at: string | null
+  created_at: string
+  projects: { name: string } | null
+}
+
+export interface DirectoryEntry {
+  user_id: string
+  full_name: string
+  role: Role
+}

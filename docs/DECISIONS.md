@@ -65,3 +65,21 @@
   request + approve).
 - CI: `supabase start` is retried once, since the `database` job failed on its first run twice
   (M1 and M2a) and passed on rerun with no change.
+
+## M3a: site reports and issues, text only (26 Dec 2026)
+- **Visibility:** all staff see all reports and issues in their org (site information is shared).
+  Clients see neither in Phase 1. Revisit if Varun wants clients to see selected updates (Phase 3).
+- **Reports:** staff write their own and can edit them; managers can edit or delete any. There is no
+  edit screen yet (new + list only, as the spec says). Reports are not audited (spec audits timesheets,
+  leave, issues, and later documents/finance).
+- **Issues:** severity low/medium/high/critical. The reporter can fix title/description/severity
+  while the issue is open; managers any time. **Status and assignee change only through
+  `set_issue_status()` / `assign_issue()`**: managers, or the assignee for status. All changes are audited.
+- **Names:** `team_directory` view gives staff colleagues' names only (no phone numbers). Profiles
+  stay private. The view runs with its owner's rights, and filters to the caller's own org in SQL.
+- **Security bug found by the tests and fixed (migration 6):** `set_issue_status` compared
+  `assigned_to = auth.uid()`; with no assignee that is NULL, `NOT (false OR NULL)` is NULL, and the
+  check did not raise, so any staff member could change an unassigned issue. Now wrapped in
+  `coalesce(..., false)`. Never applied to a shared/live system (dev project only). Lesson: in
+  permission checks, never let a NULL decide; the deny tests exist to catch this.
+- **Photos** are M3b (private Storage bucket, signed URLs, org/project-scoped policies).
