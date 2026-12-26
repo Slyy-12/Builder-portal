@@ -83,3 +83,25 @@
   `coalesce(..., false)`. Never applied to a shared/live system (dev project only). Lesson: in
   permission checks, never let a NULL decide; the deny tests exist to catch this.
 - **Photos** are M3b (private Storage bucket, signed URLs, org/project-scoped policies).
+
+## M3b: photos (26 Dec 2026)
+- **Private bucket `site-photos`** (no public URLs). The browser only ever uses signed URLs that
+  expire in 1 hour. Bucket limits: 5 MB, JPEG/PNG/WebP only. Tested live: a public URL, a client,
+  another org's path, a text file and a 5 MB+ file are all refused.
+- **Paths are `<org_id>/<project_id>/<uuid>.jpg`**, exactly three segments. The Storage policies
+  parse the path safely (a malformed path is simply denied) and check the caller is staff in that org
+  and the project belongs to it. Staff of the org read/upload; clients get nothing in Phase 1.
+- **`photos` table** records every file (path, uploader, type, size) against exactly one report or
+  issue, with composite foreign keys so a photo cannot point across orgs/projects. Max 5 per item
+  (trigger). Who can attach: the report's author, the issue's reporter or assignee, or a manager.
+  Who can delete: the uploader or a manager. No updates.
+- **Delete order matters:** the file is removed first (its policy looks up the photo record to see who
+  uploaded it), then the record. If recording a new photo fails, the uploaded file is removed again.
+- **Photos are shrunk in the browser** to 1600px JPEG, which also **strips EXIF data including GPS
+  location**. This is deliberate: Phase 1 has no location data (see CLAUDE.md).
+- **Known gaps:** deleting a whole report or issue removes its photo *records* but leaves the files
+  in the bucket (a clean-up job is needed before real use). A deleted photo's signed link can keep
+  working from cache until it expires (max 1 hour). No demo photos are seeded (needs real files).
+  Free plan storage is 1 GB. **Real site photos can show people and neighbours' property: fake photos
+  only until the contract and deposit are in place.**
+- CI now starts the storage container (the Storage policies are tested in CI as well as locally).

@@ -19,4 +19,5 @@ The client is billed at $50/hr against these estimates. Karan sets the billable 
 | 26 Dec 2026 | M2a | ~1 h | Stages, computed status, project list + timeline, tests |
 | 26 Dec 2026 | M2b | ~1.5 h | Leave, my/team timesheets, corrections, hours-only CSV, tests |
 | 26 Dec 2026 | M3a | ~1.5 h | Site reports, issues board + detail, directory view, 26 SQL tests, UI tests, found and fixed a NULL permission bug |
+| 26 Dec 2026 | M3b | ~1.5 h | Private photo bucket, photos table, Storage policies, upload/resize/signed-URL UI, 20 SQL + 14 UI tests, live Storage check |
 

@@ -94,6 +94,11 @@ export class Db {
     await this.client.query(`select set_config('request.jwt.claims', '{"role":"anon"}', true)`)
   }
 
+  /** Supabase blocks plain SQL deletes on storage.objects unless this is set; policies still apply. */
+  async allowStorageDelete() {
+    await this.client.query(`select set_config('storage.allow_delete_query', 'true', true)`)
+  }
+
   /** Back to the privileged role, for fixtures and checking results. */
   async asAdmin() {
     await this.client.query('reset role')

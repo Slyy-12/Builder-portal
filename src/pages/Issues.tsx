@@ -2,7 +2,9 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react
 import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/context'
 import { Layout } from '../components/Layout'
+import { PhotoPicker } from '../components/PhotoPicker'
 import { SeverityBadge } from '../components/SeverityBadge'
+import { uploadPhotos } from '../lib/photos'
 import { SEVERITIES, SEVERITY_LABEL, STATUSES, STATUS_LABEL, byUrgency } from '../lib/issues'
 import { supabase } from '../lib/supabase'
 import type { Issue, IssueStatus, Project } from '../lib/types'
@@ -16,6 +18,8 @@ export function Issues() {
   const [tab, setTab] = useState<IssueStatus>('open')
   const [adding, setAdding] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [notice, setNotice] = useState<string | null>(null)
+  const [files, setFiles] = useState<File[]>([])
 
   const load = useCallback(async () => {
     if (!supabase) return
@@ -36,14 +40,21 @@ export function Issues() {
     e.preventDefault()
     if (!supabase || !user || !membership) return
     const f = new FormData(e.currentTarget)
-    const { error } = await supabase.from('issues').insert({
-      org_id: membership.org_id, reporter_id: user.id, project_id: String(f.get('project')), title: String(f.get('title')),
+    const projectId = String(f.get('project'))
+    const { data, error } = await supabase.from('issues').insert({
+      org_id: membership.org_id, reporter_id: user.id, project_id: projectId, title: String(f.get('title')),
       description: String(f.get('description') || '') || null, severity: String(f.get('severity')),
-    })
-    if (error) {
+    }).select('id').single()
+    if (error || !data) {
       setError('Could not save the issue. Check that you chose a project and gave it a title.')
       return
     }
+    setNotice(null)
+    if (files.length > 0) {
+      const { failed } = await uploadPhotos({ orgId: membership.org_id, projectId, userId: user.id, parent: { issue_id: data.id } }, files)
+      if (failed) setNotice(`Issue saved, but ${failed} photo(s) could not be uploaded. Open the issue and add them again.`)
+    }
+    setFiles([])
     setError(null)
     setAdding(false)
     setTab('open')
@@ -70,6 +81,7 @@ export function Issues() {
             <select name="severity" defaultValue="medium" className="min-h-12 rounded border border-stone-400 bg-white px-3 text-lg">
               {SEVERITIES.map((s) => <option key={s} value={s}>{SEVERITY_LABEL[s]}</option>)}
             </select></label>
+          <PhotoPicker files={files} onChange={setFiles} />
           {error && <p role="alert" className="rounded bg-red-100 p-3 text-red-900">{error}</p>}
           <div className="flex gap-2">
             <button type="submit" className="min-h-14 flex-1 rounded bg-stone-900 text-lg font-semibold text-white">Report issue</button>
@@ -80,6 +92,7 @@ export function Issues() {
         <button onClick={() => setAdding(true)} className="mb-4 min-h-14 w-full rounded bg-amber-500 text-lg font-semibold text-stone-900">+ Report an issue</button>
       )}
 
+      {notice && <p role="status" className="mb-4 rounded bg-amber-100 p-3 text-amber-900">{notice}</p>}
       <div role="tablist" aria-label="Issue status" className="mb-4 flex gap-1">
         {STATUSES.map((s) => (
           <button key={s} role="tab" aria-selected={tab === s} onClick={() => setTab(s)}

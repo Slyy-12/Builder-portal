@@ -28,3 +28,9 @@ CI's database already holds `supabase/seed.sql` data (the seed applies on `supab
 the hosted dev project. Test fixtures use their own fixed ids and orgs, so any query run as the admin
 role must be scoped to those (by org, user or record id), never "all rows in the table". This caused a
 real CI failure on M2b (a test assumed every leave request was pending; the seed has an approved one).
+
+## Storage policies
+`storage.objects` policies are tested in SQL like the tables. Supabase blocks plain `DELETE` on
+`storage.objects`; tests turn on `storage.allow_delete_query` for the session (`db.allowStorageDelete()`),
+and the delete policies still apply. The HTTP path (upload, signed URL, public URL refused, size/type
+limits) was checked by hand against the dev project; it is not in CI.

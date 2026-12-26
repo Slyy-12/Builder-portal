@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useAuth } from '../auth/context'
+import { AddPhotos } from '../components/AddPhotos'
 import { Layout } from '../components/Layout'
+import { PhotoGrid } from '../components/PhotoGrid'
 import { SeverityBadge } from '../components/SeverityBadge'
 import { STATUSES, STATUS_LABEL } from '../lib/issues'
 import { MANAGER_ROLES } from '../lib/roles'
@@ -9,6 +11,7 @@ import { supabase } from '../lib/supabase'
 import { formatDate, formatTime } from '../lib/time'
 import type { Issue, IssueStatus } from '../lib/types'
 import { useDirectory } from '../lib/useDirectory'
+import { usePhotos } from '../lib/usePhotos'
 
 export function IssueDetail() {
   const { id } = useParams()
@@ -17,6 +20,7 @@ export function IssueDetail() {
   const isManager = !!membership && MANAGER_ROLES.includes(membership.role)
   const [issue, setIssue] = useState<Issue | null | undefined>(undefined)
   const [error, setError] = useState<string | null>(null)
+  const photos = usePhotos('issue_id', id ? [id] : [])
 
   const load = useCallback(async () => {
     if (!supabase || !id) return
@@ -47,6 +51,7 @@ export function IssueDetail() {
   if (issue === null) return <Layout title="Issue not found"><Link to="/staff/issues" className="underline">Back to issues</Link></Layout>
 
   const canMove = isManager || issue.assigned_to === user?.id
+  const canAddPhotos = isManager || issue.assigned_to === user?.id || issue.reporter_id === user?.id
 
   return (
     <Layout title={issue.title}>
@@ -59,6 +64,12 @@ export function IssueDetail() {
       <p className="text-sm text-stone-700">Reported by {nameOf(issue.reporter_id)} on {formatDate(issue.created_at)}, {formatTime(issue.created_at)}</p>
       {issue.description && <p className="mt-3 whitespace-pre-wrap">{issue.description}</p>}
       {issue.resolved_at && <p className="mt-2 text-sm text-emerald-800">Resolved {formatDate(issue.resolved_at)}, {formatTime(issue.resolved_at)}</p>}
+      <PhotoGrid photos={photos.byParent(issue.id)} urls={photos.urls} onChanged={() => void photos.reload()}
+        canDelete={(p) => isManager || p.uploaded_by === user?.id} />
+      {user && canAddPhotos && (
+        <AddPhotos existing={photos.byParent(issue.id).length} onDone={() => void photos.reload()}
+          target={{ orgId: issue.org_id, projectId: issue.project_id, userId: user.id, parent: { issue_id: issue.id } }} />
+      )}
       {error && <p role="alert" className="mt-3 rounded bg-red-100 p-3 text-red-900">{error}</p>}
 
       <p className="mt-4"><span className="font-medium">Assigned to:</span> {nameOf(issue.assigned_to)}</p>

@@ -33,7 +33,7 @@ jobs:
       - run: npm ci
       - name: 'Start local Supabase (retries once, the first start has failed intermittently)'
         run: |
-          EXCLUDE=realtime,storage-api,imgproxy,edge-runtime,logflare,vector,studio,mailpit,postgres-meta,supavisor
+          EXCLUDE=realtime,imgproxy,edge-runtime,logflare,vector,studio,mailpit,postgres-meta,supavisor
           supabase start -x $EXCLUDE || { supabase stop --no-backup || true; sleep 15; supabase start -x $EXCLUDE; }
       - run: npm run test:sql
         env:
