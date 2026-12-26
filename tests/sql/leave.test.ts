@@ -54,7 +54,7 @@ describe('leave_requests policies', () => {
       expect(await db.affected(newReq(u))).toBe(1)
     }
     await db.asAdmin()
-    expect((await db.rows<{ status: string }>(`select status from public.leave_requests`)).every((r) => r.status === 'pending')).toBe(true)
+    expect((await db.rows<{ status: string }>(`select status from public.leave_requests where org_id='${ID.orgA}'`)).every((r) => r.status === 'pending')).toBe(true)
   })
   it('insert deny: for someone else, as a client, into another org', async () => {
     await db.as(ID.staffA)

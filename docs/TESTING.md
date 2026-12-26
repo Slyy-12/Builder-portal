@@ -22,3 +22,9 @@ PostgREST does.
 `supabase/seed.sql` creates a fake org with `owner@`, `supervisor@`, `staff@` and `client@demo.test`.
 Locally and in CI the password is the fixed, public `demo-password-123`. The hosted dev project was
 seeded with a random password kept in `.env.demo` (gitignored).
+
+## Tests must tolerate the demo seed
+CI's database already holds `supabase/seed.sql` data (the seed applies on `supabase start`), and so does
+the hosted dev project. Test fixtures use their own fixed ids and orgs, so any query run as the admin
+role must be scoped to those (by org, user or record id), never "all rows in the table". This caused a
+real CI failure on M2b (a test assumed every leave request was pending; the seed has an approved one).
